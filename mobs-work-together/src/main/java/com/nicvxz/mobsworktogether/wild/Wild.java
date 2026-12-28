@@ -42,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Teamwork that has nothing to do with hunting: herds, parents, dogs, villagers and golems. */
 public final class Wild {
     private static final Map<ServerLevel, Wild> ALL = new IdentityHashMap<>();
 
@@ -52,7 +51,6 @@ public final class Wild {
     private final Map<UUID, Long> waiting = new HashMap<>();
     private long nextAlarm;
     private long nextBang;
-    /** everybody knows about this one already */
     private UUID alarmAbout;
     private long alarmAt;
 
@@ -123,8 +121,6 @@ public final class Wild {
         return e;
     }
 
-    // ---- herds
-
     public void hurt(LivingEntity victim, DamageSource source) {
         if (!(victim instanceof Animal animal) || !(source.getEntity() instanceof LivingEntity attacker) || attacker == victim || victim instanceof NeutralMob
                 || isPet(animal)) {
@@ -145,7 +141,6 @@ public final class Wild {
         return a instanceof TamableAnimal t && t.isTame() || a instanceof AbstractHorse h && h.isTamed();
     }
 
-    /** An explosion: every herd nearby runs, each of them together. */
     public void bang(Vec3 at) {
         long now = this.level.getGameTime();
         if (!Config.on(PlayType.HERD_RUN) || now < this.nextBang) {
@@ -191,7 +186,6 @@ public final class Wild {
                 break;
             }
             Errand e = this.errand(a, 75 + this.level.getRandom().nextInt(20), 1.55, 2);
-            // closer together than before, and all the same way
             Vec3 place = middle.add(a.position().subtract(middle).multiply(0.75, 0, 0.75));
             e.to = new Vec3(place.x + way.x * 13, a.getY(), place.z + way.z * 13);
             e.arrive = () -> {};
@@ -233,7 +227,6 @@ public final class Wild {
         this.level.playSound(null, parent, SoundEvents.GOAT_RAM_IMPACT, parent.getSoundSource(), 0.8F, 1);
     }
 
-    /** The young animal in front of this one in the line, or null for the first one, who follows the parent itself. */
     public static Animal inFrontOf(Animal child) {
         List<Animal> family = child.level().getEntitiesOfClass(Animal.class, child.getBoundingBox().inflate(12, 4, 12),
                 a -> a != child && a.getClass() == child.getClass() && a.isAlive());
@@ -248,7 +241,6 @@ public final class Wild {
         for (Animal a : family) {
             if (a.getAge() < 0 && a.getId() < child.getId() && (parent == null || a.distanceToSqr(parent) < 14 * 14)) {
                 place++;
-                // lost sight of the parent: whoever is closest knows the way
                 if (ahead == null || (parent == null ? a.distanceToSqr(child) < ahead.distanceToSqr(child) : a.getId() > ahead.getId())) {
                     ahead = a;
                 }
@@ -259,8 +251,6 @@ public final class Wild {
         }
         return ahead;
     }
-
-    // ---- dogs
 
     private void dogs(ServerPlayer owner) {
         List<Wolf> pack = this.level.getEntitiesOfClass(Wolf.class, owner.getBoundingBox().inflate(24, 10, 24),
@@ -281,7 +271,6 @@ public final class Wild {
                 pack.remove(w);
             }
         }
-        // the others take the prey from all sides
         Map<LivingEntity, List<Wolf>> hunts = new HashMap<>();
         for (Wolf w : pack) {
             hunts.computeIfAbsent(w.getTarget(), k -> new ArrayList<>()).add(w);
@@ -307,8 +296,6 @@ public final class Wild {
             Playbook.seen(owner, PlayType.WOLF_PACK);
         });
     }
-
-    // ---- villages
 
     private boolean canHelp(Villager v) {
         return v.isAlive() && !v.isBaby() && !v.isSleeping() && !v.isTrading() && !v.isNoAi() && !this.errands.containsKey(v)
@@ -348,7 +335,6 @@ public final class Wild {
             e.over = () -> this.showInHand(v, v.getMainHandItem());
             this.send(e);
             this.showInHand(v, new ItemStack(Items.IRON_INGOT));
-            // the golem waits for its helper
             Errand wait = this.errand(golem, 220, 0, 100);
             wait.follow = v;
             this.send(wait);
@@ -356,7 +342,6 @@ public final class Wild {
         }
     }
 
-    /** Only drawn by the players' games; the villager does not own it. */
     private void showInHand(Villager v, ItemStack stack) {
         Compat.pretendToWear(this.level, v, EquipmentSlot.MAINHAND, stack);
     }
@@ -394,7 +379,6 @@ public final class Wild {
         }
     }
 
-    /** Part of an iron farm or a collection, no danger. */
     private static boolean isKept(Mob mob) {
         return mob.isPassenger() || mob.isLeashed() || mob.hasCustomName() || mob.isPersistenceRequired();
     }

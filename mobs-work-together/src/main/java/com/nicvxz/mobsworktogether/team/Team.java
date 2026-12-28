@@ -31,7 +31,6 @@ import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
-/** Every mob that hunts one player, and what they are up to. */
 public final class Team {
     private static final double FORGET_DISTANCE = 56;
 
@@ -48,18 +47,15 @@ public final class Team {
     private long emptySince;
     private long nextPlayAt;
     private long nextCallAt;
-    /** where the player was when somebody last saw or heard them; the team never knows more than that */
     private Vec3 lastSeen;
     private long lastSeenAt;
     private boolean searching;
     private long blockedSince = -1;
-    /** they can hit the player, but never get past what is in between */
     private boolean fenced;
     private long shockedUntil;
     private int peak;
     private long flagAgainAt;
     private long rushUntil;
-    /** last time fighters stood on all sides of the player */
     long surroundedAt = -1000;
     FlagSquad flag;
     private boolean flagless;
@@ -95,9 +91,6 @@ public final class Team {
         return this.members.size();
     }
 
-    // ---- joining and leaving
-
-    /** @param spotted the mob found the player by itself, so it may call the others */
     public Member join(Mob mob, Role role, boolean spotted) {
         Member old = this.members.get(mob);
         if (old != null) {
@@ -138,7 +131,6 @@ public final class Team {
         }
     }
 
-    /** False when the hunt is over. */
     boolean tick() {
         long now = this.now();
         ServerPlayer current = this.level.getServer().getPlayerList().getPlayer(this.playerId);
@@ -215,7 +207,6 @@ public final class Team {
             if (target != null || !obeys(mob)) {
                 this.remove(m);
             } else if (this.isVisible() && mob.distanceToSqr(this.player) < 32 * 32) {
-                // it lost sight for a moment, but a friend still sees the player
                 mob.setTarget(this.player);
             } else if (now - this.lastSeenAt > this.memory()) {
                 this.remove(m);
@@ -223,13 +214,10 @@ public final class Team {
         }
     }
 
-    /** Mobs that decide for themselves whom to hate, like endermen and piglins, are never told to. */
     public static boolean obeys(Mob mob) {
         return mob instanceof Monster && !(mob instanceof NeutralMob) && Compat.hasNoBrain(mob)
                 && !(mob instanceof Spider && mob.getLightLevelDependentMagicValue() >= 0.5F && !Show.isCast(mob));
     }
-
-    // ---- what the team knows
 
     private int memory() {
         Difficulty d = this.level.getDifficulty();
@@ -268,7 +256,6 @@ public final class Team {
         if (this.isVisible() || !Config.on(PlayType.SEARCH_PARTY)) {
             return;
         }
-        // nobody sees the player: go to the last place and split up
         List<Member> free = this.free(m -> m.mob.getTarget() == null && !m.hasOrders() && obeys(m.mob));
         if (free.isEmpty()) {
             return;
@@ -291,7 +278,6 @@ public final class Team {
         }
     }
 
-    /** Nobody sees the player, but somebody hears something: that is where they look next. */
     void heard(Vec3 at, double range, boolean lure) {
         if (this.isVisible() || this.members.isEmpty() || this.unseenFor() > this.memory()) {
             return;
@@ -315,12 +301,10 @@ public final class Team {
         }
     }
 
-    /** Somebody sees the player, or did a moment ago. */
     public boolean isVisible() {
         return this.now() - this.lastSeenAt <= 25;
     }
 
-    /** Where the team believes the player is. */
     public Vec3 targetPos() {
         return this.isVisible() ? this.player.position() : this.lastSeen;
     }
@@ -351,7 +335,6 @@ public final class Team {
         }
     }
 
-    /** The shelter is open: everybody nearby knows where to go now. */
     public void storm(Vec3 where) {
         this.lastSeen = this.player.position();
         this.lastSeenAt = this.now();
@@ -361,29 +344,23 @@ public final class Team {
         }
     }
 
-    /** Ticks since the mobs on foot found no way to the player; 0 when there is one. */
     public long blockedFor() {
         return this.blockedSince < 0 ? 0 : this.now() - this.blockedSince;
     }
 
-    /** No room to walk around the player, like in a mob farm: everybody just does what they always do. */
     boolean isPenned() {
         return this.fenced || this.blockedFor() > 0;
     }
 
-    /** For /mwt show, which does not want to wait until the mobs find that out themselves. */
     public void pretendBlocked(boolean blocked) {
         if (blocked) {
             this.blockedSince = this.now() - 200;
         }
     }
 
-    /** No other play starts for a while. */
     public void holdPlays(int ticks) {
         this.nextPlayAt = Math.max(this.nextPlayAt, this.now() + ticks);
     }
-
-    // ---- calling friends
 
     private void callFriends(Member caller) {
         long now = this.now();
@@ -409,7 +386,6 @@ public final class Team {
         }
     }
 
-    /** Mobs on the same side that have nothing to do and can see or hear the caller, nearest first. */
     public List<Mob> idleFriends(Mob caller, double range) {
         List<Mob> out = this.level.getEntitiesOfClass(Mob.class, caller.getBoundingBox().inflate(range, 8, range),
                 f -> f != caller && f.isAlive() && !f.isNoAi() && f.getTarget() == null && Member.of(f) == null && obeys(f) && Role.of(f) != null
@@ -418,7 +394,6 @@ public final class Team {
         return out;
     }
 
-    /** The same, but also those out of sight. Only for somebody who goes there on foot. */
     public List<Mob> friendsFarAway(Mob runner, double range) {
         List<Mob> out = this.level.getEntitiesOfClass(Mob.class, runner.getBoundingBox().inflate(range, 10, range),
                 f -> f != runner && f.isAlive() && !f.isNoAi() && f.getTarget() == null && Member.of(f) == null && obeys(f) && Role.of(f) != null && sameSide(runner, f));
@@ -426,7 +401,6 @@ public final class Team {
         return out;
     }
 
-    /** Everybody attacks at once for a moment. */
     public void rush(int ticks) {
         this.rushUntil = this.now() + ticks;
     }
@@ -449,12 +423,10 @@ public final class Team {
             f.setTarget(this.player);
             Member m = this.join(f, role, false);
             if (m != null && f.distanceToSqr(this.player) > 20 * 20) {
-                Compat.knowsTheWay(f, true); // a friend showed it
+                Compat.knowsTheWay(f, true);
             }
         });
     }
-
-    // ---- plays
 
     private void pickPlay() {
         boolean bigRuns = false;
@@ -470,7 +442,6 @@ public final class Team {
                 options.add(t);
             }
         }
-        // a play the player has never met is more likely, so there is always something new
         Map<PlayType, Double> luck = new EnumMap<>(PlayType.class);
         for (PlayType t : options) {
             double w = t.weight * (Playbook.hasSeen(this.player, t) ? 1 : 2.5) / (1 + this.timesRun.getOrDefault(t, 0));
@@ -489,7 +460,6 @@ public final class Team {
 
     public void start(Play p) {
         this.plays.add(p);
-        // the more often it was done in this fight, the longer until it comes again
         int times = this.timesRun.merge(p.type, 1, Integer::sum);
         this.readyAt.put(p.type, this.now() + (long) (p.type.cooldown * Config.intensity.breaks * Math.min(3, 0.6 + 0.4 * times)));
         if (p.type.big) {
@@ -516,8 +486,6 @@ public final class Team {
         }
     }
 
-    // ---- things that happen
-
     void memberHurt(Member m, DamageSource source, float amount) {
         if (source.getEntity() == this.player) {
             m.hurtAt = this.now();
@@ -543,7 +511,6 @@ public final class Team {
         if (!byPlayer || this.peak < 3 || this.members.size() > 2 || this.members.isEmpty()) {
             return;
         }
-        // hardly anybody left: one of them may run for help
         if (Config.on(PlayType.GET_HELP) && this.readyAt.getOrDefault(PlayType.GET_HELP, 0L) <= this.now() && this.level.getRandom().nextFloat() < 0.65F) {
             Play p = PlayType.GET_HELP.plan(this);
             if (p != null) {
@@ -552,7 +519,6 @@ public final class Team {
         }
     }
 
-    /** The flag is down: nobody knows what to do for a while. */
     private void shock() {
         long now = this.now();
         this.shockedUntil = now + 70;
@@ -577,7 +543,6 @@ public final class Team {
         Member m = Member.of(source.getEntity());
         if (m != null && m.team == this && m.role == Role.SPIDER && source.getDirectEntity() == m.mob && Config.on(PlayType.WEB_TRAP)
                 && this.readyAt.getOrDefault(PlayType.WEB_TRAP, 0L) <= this.now() && WebTrap.spring(this, m)) {
-            // every web in the same fight takes longer to come than the one before
             this.readyAt.put(PlayType.WEB_TRAP, this.now() + (long) (300 * Config.intensity.breaks * Math.min(4, 0.5 + 0.5 * this.timesRun.get(PlayType.WEB_TRAP))));
         }
     }
@@ -610,28 +575,22 @@ public final class Team {
         }
     }
 
-    /** Who carries the flag, or null. */
     public Mob leader() {
         return this.flag == null ? null : this.flag.leader.mob;
     }
 
-    /** For /mwt show. */
     public void wantFlag() {
         this.flagless = false;
     }
 
-    /** Some teams never raise a flag, so meeting one stays special. */
     boolean flagless() {
         return this.flagless || this.now() < this.flagAgainAt;
     }
-
-    // ---- picking mobs
 
     public List<Member> free(Predicate<Member> which) {
         return this.byDistance(m -> m.isFree() && which.test(m));
     }
 
-    /** Nearest to the player first. */
     public List<Member> byDistance(Predicate<Member> which) {
         List<Member> out = new ArrayList<>();
         for (Member m : this.members.values()) {

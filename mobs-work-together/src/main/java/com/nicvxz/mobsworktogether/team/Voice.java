@@ -7,16 +7,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 
-/** Mobs do not talk. They growl, groan and hiss like they always do, a little higher, when they start something together. */
 public final class Voice {
     private Voice() {}
 
-    /** Meant to be heard: something is about to happen. */
     public static void call(Mob mob) {
         make(mob, 1.4F);
     }
 
-    /** Only for those close by. */
     static void mutter(Mob mob) {
         make(mob, 0.7F);
     }

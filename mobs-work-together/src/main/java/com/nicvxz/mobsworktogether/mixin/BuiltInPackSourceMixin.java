@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The playbook and the block tags come with the mod, without needing any other mod to load them. */
 @Mixin(BuiltInPackSource.class)
 public abstract class BuiltInPackSourceMixin {
     @Inject(method = "loadPacks", at = @At("TAIL"))

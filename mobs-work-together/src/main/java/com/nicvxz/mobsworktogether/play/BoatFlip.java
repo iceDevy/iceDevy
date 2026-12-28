@@ -15,7 +15,6 @@ import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.Vec3;
 
-/** Drowned swim under a boat and shake it until everybody falls out. Row away, or hit them. */
 public final class BoatFlip extends Play {
     private final List<Member> hands;
     private final AbstractBoat boat;
@@ -42,7 +41,7 @@ public final class BoatFlip extends Play {
     protected void tick() {
         if (this.player().getVehicle() != this.boat || !this.boat.isAlive() || this.boat.distanceToSqr(this.hands.get(0).mob) > 26 * 26) {
             if (this.seen > 0 && this.player().getVehicle() == this.boat) {
-                this.beatenBy(this.player()); // rowed away
+                this.beatenBy(this.player());
             }
             this.end();
             return;

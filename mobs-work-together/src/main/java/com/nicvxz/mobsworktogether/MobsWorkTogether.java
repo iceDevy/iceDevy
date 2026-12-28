@@ -16,14 +16,12 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Everything here runs on the server only, so players can join with a normal game. */
 public final class MobsWorkTogether {
     public static final String ID = "mobs_work_together";
     public static final Logger LOG = LoggerFactory.getLogger("Mobs Work Together");
 
     private MobsWorkTogether() {}
 
-    /** Settings are read again whenever a world opens. */
     public static void serverStarting() {
         Config.load(Platform.configDir());
     }
@@ -35,8 +33,6 @@ public final class MobsWorkTogether {
         //$$ return new ResourceLocation(ID, path);
         //#endif
     }
-
-    // ---- hooks, called from the mixins
 
     public static void levelTick(ServerLevel level) {
         if (Config.enabled && !Compat.isFrozen(level)) {
@@ -52,7 +48,6 @@ public final class MobsWorkTogether {
         }
     }
 
-    /** Everything that makes a noise in the game. Called very often, so most of it has to be ruled out right here. */
     public static void noise(ServerLevel level, Object event, Vec3 at, Entity source, BlockState block) {
         if (Config.enabled && (source != null || event == GameEvent.EXPLODE) && Config.on(PlayType.HEARING)) {
             TeamManager.of(level).ears.gameEvent(event, at, source, block);
@@ -80,7 +75,6 @@ public final class MobsWorkTogether {
         }
     }
 
-    /** Puts everything back the way the game knows it: nobody sits on anybody, no web is left. */
     public static void letEverybodyGo() {
         TeamManager.closeAll();
         Wild.closeAll();

@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.AABB;
 
-/** A spider bite pins you down for a moment and the whole team rushes in. The web is gone after three seconds. */
 public final class WebTrap extends Play {
     private final BlockPos web;
     private boolean hurt;
@@ -23,7 +22,7 @@ public final class WebTrap extends Play {
     public static boolean spring(Team team, Member spider) {
         ServerPlayer player = team.player;
         if (team.byDistance(m -> m != spider && m.distanceTo(player) < 14).isEmpty()) {
-            return false; // no team, no trap
+            return false;
         }
         BlockPos at = player.blockPosition();
         if (!Compat.mobsMayBreakBlocks(team.level) || !team.manager.placeWeb(at, 60)) {

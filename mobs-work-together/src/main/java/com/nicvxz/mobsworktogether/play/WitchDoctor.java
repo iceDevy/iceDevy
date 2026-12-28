@@ -12,7 +12,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.item.ItemStack;
 
-/** A witch patches up whoever is hurt the most. */
 public final class WitchDoctor extends Play {
     private final Member witch;
     private final Member patient;
@@ -66,7 +65,6 @@ public final class WitchDoctor extends Play {
         double distance = Math.sqrt(p.distanceToSqr(w));
         boolean tooClose = this.patient.distanceTo(this.player()) < 5;
         if (distance > 6 || tooClose) {
-            // back to the witch, away from the player
             this.patient.walk(w.position().add(flatDirection(this.player().position(), w.position()).scale(1.5)), 1.3, 1.5);
         } else {
             this.patient.stopWalking();

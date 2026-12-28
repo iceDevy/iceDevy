@@ -69,17 +69,13 @@ import net.minecraft.world.level.pathfinder.PathType;
 //$$ import net.minecraft.world.level.block.BannerBlock;
 //#endif
 
-/** Small things that every version of the game calls a little differently. */
 public final class Compat {
     private Compat() {}
-
-    // ---- mobs
 
     public static GoalSelector goals(Mob mob) {
         return ((MobInvoker) mob).mwt$goals();
     }
 
-    /** Runs on goals, not on a brain like villagers and piglins. */
     public static boolean hasNoBrain(Mob mob) {
         //#if MC >= 12111
         return mob.getBrain().isBrainDead();
@@ -96,7 +92,6 @@ public final class Compat {
         //#endif
     }
 
-    /** Tells the players' games about a new speed right away. */
     public static void sendMotion(Entity e) {
         //#if MC >= 260300
         e.needsSync = true;
@@ -122,7 +117,6 @@ public final class Compat {
         //#endif
     }
 
-    /** Lets a mob plan a way that is longer than it could see. */
     public static void knowsTheWay(Mob mob, boolean yes) {
         //#if MC >= 12111
         mob.getNavigation().setRequiredPathLength(yes ? 64 : 16);
@@ -136,7 +130,6 @@ public final class Compat {
         //#endif
     }
 
-    /** Firm ground: no cliff, no lava, no cactus next to it. */
     public static boolean isWalkable(Mob mob, BlockPos p) {
         //#if MC >= 12101
         return WalkNodeEvaluator.getPathTypeStatic(mob, p) == PathType.WALKABLE;
@@ -145,14 +138,12 @@ public final class Compat {
         //#endif
     }
 
-    /** How much higher a zombie stands when it stands on another one. */
     //#if MC >= 12101
     public static final double SHOULDERS = 1.3125;
     //#else
     //$$ public static final double SHOULDERS = 1.0125;
     //#endif
 
-    /** Close enough to hit, also when the victim stands higher. */
     public static boolean reaches(Mob mob, LivingEntity victim) {
         //#if MC >= 12101
         return mob.isWithinMeleeAttackRange(victim);
@@ -161,7 +152,6 @@ public final class Compat {
         //#endif
     }
 
-    /** @param dx the way from the victim to whoever hit it */
     public static void knockBack(LivingEntity victim, double power, double dx, double dz, Mob by) {
         //#if MC >= 260200
         victim.knockback(power, dx, dz, victim.damageSources().mobAttack(by), 1);
@@ -179,7 +169,6 @@ public final class Compat {
         //#endif
     }
 
-    /** A normal hit, the way the mob does it by itself. */
     public static void hit(ServerLevel level, Mob mob, Entity target) {
         //#if MC >= 12111
         mob.doHurtTarget(level, target);
@@ -225,7 +214,6 @@ public final class Compat {
         //#endif
     }
 
-    /** Lets the others believe that it wears something. Only drawn by the players' games. */
     public static void pretendToWear(ServerLevel level, Entity who, EquipmentSlot slot, ItemStack stack) {
         ClientboundSetEquipmentPacket packet = new ClientboundSetEquipmentPacket(who.getId(), List.of(Pair.of(slot, stack.copy())));
         //#if MC >= 12111
@@ -243,8 +231,6 @@ public final class Compat {
         //#endif
     }
 
-    // ---- players
-
     public static ServerLevel level(ServerPlayer player) {
         //#if MC >= 12111
         return player.level();
@@ -253,7 +239,6 @@ public final class Compat {
         //#endif
     }
 
-    /** How far the player moves per tick right now. */
     public static Vec3 movement(ServerPlayer player) {
         //#if MC >= 12101
         return player.getKnownMovement();
@@ -269,8 +254,6 @@ public final class Compat {
         //$$ return ((com.nicvxz.mobsworktogether.team.Traveller) player).mobsworktogether$language();
         //#endif
     }
-
-    // ---- the world
 
     public static boolean isFrozen(ServerLevel level) {
         //#if MC >= 12101
@@ -312,7 +295,6 @@ public final class Compat {
         //#endif
     }
 
-    /** By name, because the constants come and go. */
     public static SoundEvent sound(String name) {
         return SoundEvent.createVariableRangeEvent(minecraft(name));
     }
@@ -324,8 +306,6 @@ public final class Compat {
         //$$ return new ResourceLocation(path);
         //#endif
     }
-
-    // ---- things
 
     public static ItemStack potion(boolean hurts) {
         //#if MC >= 12101
@@ -388,7 +368,6 @@ public final class Compat {
         return stack;
     }
 
-    /** A name that is not in italics, and a line below it. */
     public static void label(ItemStack stack, String name, String line) {
         Component title = Component.literal(name).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GOLD));
         Component text = Component.literal(line).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY));
@@ -402,8 +381,6 @@ public final class Compat {
         //$$ stack.getOrCreateTagElement("display").put("Lore", lore);
         //#endif
     }
-
-    // ---- what players see
 
     public static ServerBossEvent bossBar(Component name, BossEvent.BossBarColor color) {
         //#if MC >= 260102
@@ -429,7 +406,6 @@ public final class Compat {
         //#endif
     }
 
-    /** Who may use /mwt: everybody who may use /time or /gamerule. */
     public static java.util.function.Predicate<CommandSourceStack> operators() {
         //#if MC >= 12111
         return net.minecraft.commands.Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));

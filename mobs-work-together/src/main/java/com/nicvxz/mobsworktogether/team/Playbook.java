@@ -19,13 +19,8 @@ import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket.P
 //#endif
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * The advancement tab "Mobs Work Together": one page per play once it was seen, with the trick to beat it, and a second
- * one for beating it.
- */
 public final class Playbook {
     public static final String CRITERION = "done";
-    /** used when the playbook is switched off */
     private static final Map<UUID, Set<PlayType>> SEEN = new HashMap<>();
 
     private Playbook() {}
@@ -57,7 +52,6 @@ public final class Playbook {
         return isDone(player, "beaten/" + type.id);
     }
 
-    /** Every play of a group met, and beaten where that is possible. */
     private static void checkGroup(ServerPlayer player, PlayType type) {
         boolean everything = true;
         boolean group = true;
@@ -94,7 +88,6 @@ public final class Playbook {
             return false;
         }
         if (!path.startsWith("seen/") && !path.equals("root") && Compat.announcesAdvancements(Compat.level(player))) {
-            // the game would announce it in English to everybody
             for (ServerPlayer reader : player.level().getServer().getPlayerList().getPlayers()) {
                 AdvancementHolder page = translate(a, Lang.of(reader));
                 //#if MC >= 260300
@@ -113,7 +106,6 @@ public final class Playbook {
         SEEN.clear();
     }
 
-    /** Our pages in the language of the player they are sent to. */
     //#if MC >= 260300
     public static PositionedAdvancement translate(PositionedAdvancement in, ServerPlayer player) {
         return in.advancement().id().getNamespace().equals(MobsWorkTogether.ID)

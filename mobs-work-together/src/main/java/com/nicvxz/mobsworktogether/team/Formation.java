@@ -14,10 +14,6 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Who stands where. Fighters spread around the player until everybody has a side of their own, archers keep a free
- * line of fire between them, and only a few hit at the same time while the rest closes the ring.
- */
 public final class Formation {
     private static final double CLOSE = 2.7;
     private static final double FAR = 18;
@@ -29,7 +25,6 @@ public final class Formation {
     private final Team team;
     private double turn;
     private long pincerSince = -1;
-    /** where the player stood when the circle was last closed */
     private Vec3 surroundedIn = Vec3.ZERO;
 
     Formation(Team team) {
@@ -64,9 +59,6 @@ public final class Formation {
         }
     }
 
-    // ---- fighters
-
-    /** The nearest few attack. Somebody who just got hit or is badly hurt swaps with a fresh one. */
     private void chooseAttackers(List<Member> fighters) {
         Difficulty d = this.team.level.getDifficulty();
         int places = d == Difficulty.HARD ? 5 : d == Difficulty.NORMAL ? 3 : 2;
@@ -109,10 +101,6 @@ public final class Formation {
         }
     }
 
-    /**
-     * Everybody gets a place of their own on a circle around the player, all evenly apart, and takes the shorter way
-     * there. Places right in front of an archer are moved aside, so the archer can shoot past.
-     */
     private void spread(List<Member> fighters, List<Member> archers) {
         ServerPlayer player = this.team.player;
         int n = fighters.size();
@@ -123,7 +111,6 @@ public final class Formation {
         }
         List<Member> circle = new ArrayList<>(fighters);
         circle.sort(Comparator.comparingDouble(m -> angle(player, m.mob)));
-        // start counting after the widest gap, so nobody has to walk through the others
         double[] angles = new double[n];
         int first = 0;
         double widest = 0;
@@ -169,7 +156,6 @@ public final class Formation {
         double distance = Math.sqrt(m.mob.distanceToSqr(player));
         double off = wanted - angle;
         if (m.failedPaths() >= 3) {
-            // no room to walk around: just attack like everybody would
             m.clearOrder();
             if (m.team.level.getRandom().nextInt(6) == 0) {
                 m.walker.failedPaths = 0;
@@ -181,7 +167,6 @@ public final class Formation {
         if (!m.attacker) {
             boolean feint = !far && m.team.level.getRandom().nextInt(9) == 0;
             double radius = feint ? 2.9 : RING;
-            // never quite still: back and forth, a little closer, a little further away
             double sway = this.turn + m.mob.getId() * 1.7;
             double a = far ? angle + Math.max(-STEP, Math.min(STEP, off)) : wanted + Math.sin(sway) * 0.38;
             m.order(spot(centre, a, radius + (feint ? 0 : Math.cos(sway * 0.7) * 0.6)), far || distance > 8 ? 1.25 : feint ? 1.2 : 0.95, 0.5, 24);
@@ -214,7 +199,6 @@ public final class Formation {
         }
     }
 
-    /** Was surrounded a moment ago, and now they are far behind or at least all on the same side. */
     private void checkEscape() {
         long since = this.team.now() - this.team.surroundedAt;
         if (since < 12 || since > 160) {
@@ -238,8 +222,6 @@ public final class Formation {
         return widest;
     }
 
-    // ---- archers
-
     private void archers(List<Member> archers, boolean covered) {
         ServerPlayer player = this.team.player;
         long now = this.team.now();
@@ -262,7 +244,6 @@ public final class Formation {
         }
     }
 
-    /** Somewhere to the side with a free line to the player, or null. */
     public static Vec3 clearSpot(Member m, double distance) {
         ServerPlayer player = m.team.player;
         double a = angle(player, m.mob);
@@ -277,7 +258,6 @@ public final class Formation {
         return null;
     }
 
-    /** True when a team mate stands between the shooter and the target. */
     public static boolean friendInTheWay(Mob shooter, Vec3 from, LivingEntity target, double margin) {
         Vec3 to = target.getEyePosition().subtract(0, 0.3, 0);
         return !shooter.level().getEntitiesOfClass(Mob.class, new AABB(from, to).inflate(1.2),
@@ -285,7 +265,6 @@ public final class Formation {
                         && f.getBoundingBox().inflate(margin).clip(from, to).isPresent()).isEmpty();
     }
 
-    /** A skeleton does not shoot its friends in the back: it waits for a free line, but not forever. */
     public static boolean holdsFire(Mob shooter, LivingEntity target) {
         Member m = Member.of(shooter);
         if (m == null || target != m.team.player || !Config.on(PlayType.OPEN_LANE)) {
@@ -300,9 +279,6 @@ public final class Formation {
         return true;
     }
 
-    // ---- creepers
-
-    /** A creeper does not walk up alone while others are there. It waits a little behind them for its moment, but not forever. */
     private void bombers(int fighters) {
         if (!Config.on(PlayType.BOMB_ESCORT) || this.team.isPenned()) {
             return;
@@ -324,7 +300,6 @@ public final class Formation {
         }
     }
 
-    /** A lit creeper: everybody else runs. */
     void scatter() {
         if (!Config.on(PlayType.SCATTER)) {
             return;
@@ -348,7 +323,6 @@ public final class Formation {
         }
     }
 
-    /** The shorter way from one angle to another. */
     private static double turn(double from, double to) {
         return Math.atan2(Math.sin(to - from), Math.cos(to - from));
     }

@@ -17,7 +17,6 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-/** Skeletons draw together and let go together. Hide behind something, or hold up a shield. */
 public final class Volley extends Play {
     private final List<Member> shooters;
     private int drawn = -1;

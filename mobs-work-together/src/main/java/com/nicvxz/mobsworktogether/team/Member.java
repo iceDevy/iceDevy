@@ -6,29 +6,20 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-/** One mob in a team, and what it was told to do. */
 public final class Member {
     public final Mob mob;
     public final Team team;
     public Role role;
-    /** the play this mob takes part in, if any */
     public Play play;
-    /** in a play, but free to follow its own instincts for this part of it */
     public boolean ownWill;
     final long joinedAt;
-    /** free to walk up and hit; the others keep the ring closed */
     boolean attacker = true;
-    /** last time a player's hit landed on it */
     long hurtAt = -1000;
-    /** left out of plays until then */
     long restUntil;
-    /** friends were in the way since it last looked for a better spot */
     int blockedShots;
     int shotsHeld;
     long nextStepBack;
-    /** a creeper holds back until then */
     long waitsUntil;
-    /** running from a creeper that is about to blow */
     long fleesUntil;
     private final TeamGoal goal;
     private Vec3 goTo;
@@ -67,17 +58,14 @@ public final class Member {
         return this.play != null ? !this.ownWill : this.team.now() < this.orderUntil;
     }
 
-    /** Leave this one out of plays for a while. */
     public void restFromPlays(int ticks) {
         this.restUntil = this.team.now() + ticks;
     }
 
-    /** A creeper that does not wait for the others. */
     public void goAhead() {
         this.waitsUntil = 1;
     }
 
-    /** Free: no play, not riding or carrying anybody. */
     public boolean isFree() {
         return this.play == null && this.team.now() >= this.restUntil && !this.mob.isPassenger() && !this.mob.isVehicle() && this.mob.isAlive() && !this.mob.isNoAi();
     }
@@ -86,9 +74,6 @@ public final class Member {
         return this.mob.getSensing().hasLineOfSight(target);
     }
 
-    // ---- walking orders
-
-    /** Walk there and keep looking at the target. The order ends by itself after some ticks. */
     public void order(Vec3 to, double speed, double reach, int ticks) {
         this.goTo = to;
         this.speed = speed;
@@ -121,7 +106,6 @@ public final class Member {
         this.mob.getLookControl().setLookAt(target, 30, 30);
     }
 
-    /** Sets off for a place, or keeps walking if already on the way. Returns true once there. */
     public boolean walk(Vec3 to, double speed, double reach) {
         return this.walker.walk(to, speed, reach);
     }
@@ -130,7 +114,6 @@ public final class Member {
         this.walker.stop();
     }
 
-    /** How often in a row no way was found. */
     public int failedPaths() {
         return this.walker.failedPaths;
     }

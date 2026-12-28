@@ -18,7 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 
-/** A big team has a name and a flag. Whoever carries it keeps the plays coming, so that is the one to hit first. */
 final class FlagSquad {
     private static final int MEMBERS = 5;
     private static final List<ResourceKey<BannerPattern>> SHAPES = List.of(BannerPatterns.STRIPE_CENTER, BannerPatterns.STRIPE_MIDDLE,
@@ -62,7 +61,6 @@ final class FlagSquad {
         this.update();
     }
 
-    /** Null as long as the team is too small or has nobody who could carry a flag. */
     static FlagSquad form(Team team) {
         if (team.flagless() || team.members().size() < MEMBERS) {
             return null;
@@ -72,7 +70,6 @@ final class FlagSquad {
         if (can.isEmpty()) {
             return null;
         }
-        // somebody from the second row
         FlagSquad squad = new FlagSquad(team, can.get(Math.min(can.size() - 1, 1 + team.level.getRandom().nextInt(3))));
         Mob mob = squad.leader.mob;
         Voice.call(mob);
@@ -88,7 +85,6 @@ final class FlagSquad {
         return Component.literal(Lang.get(l, "mwt.squad.name", first, last));
     }
 
-    /** The flag is only drawn on the mob's head by the players' games. The mob does not wear it, so the sun still burns it. */
     void update() {
         this.most = Math.max(this.most, this.team.members().size());
         this.bar.setProgress(Math.max(0, Math.min(1, this.team.members().size() / (float) this.most)));
@@ -103,7 +99,6 @@ final class FlagSquad {
         Compat.pretendToWear(this.team.level, this.leader.mob, EquipmentSlot.HEAD, head);
     }
 
-    /** @param captor the player who took the leader down, or null when the team just broke up */
     void end(ServerPlayer captor) {
         this.bar.removeAllPlayers();
         Mob mob = this.leader.mob;

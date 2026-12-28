@@ -15,7 +15,6 @@ import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.phys.Vec3;
 
-/** Blazes move to opposite sides and take turns, so there is always one behind you. */
 public final class Crossfire extends Play {
     private final List<Member> blazes;
     private final double[] angles;
@@ -29,7 +28,6 @@ public final class Crossfire extends Play {
         this.blazes = blazes;
         this.maxAge = 300;
         this.angles = new double[blazes.size()];
-        // the one in the middle stays, the others go around on their own side
         Vec3 c = team.player.position();
         double x = 0;
         double z = 0;

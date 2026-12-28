@@ -10,7 +10,6 @@ import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 
-/** The last one standing runs off to fetch others. Do not let it get away. */
 public final class GetHelp extends Play {
     private final Member runner;
     private Mob friend;

@@ -24,13 +24,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Zombies climb on each other's shoulders to get at somebody on a pillar, or over a wall. Hit the one at the bottom. */
 public final class DeadLadder extends Play {
     private static final double SHOULDERS = Compat.SHOULDERS;
-    /** what the upper one of two can reach */
     private static final double REACH = 1.95 + SHOULDERS - 0.1;
 
-    /** @param top where a climber should end up, null when the player stands right there and only has to be reached */
     record Site(Vec3 base, Vec3 top, double height, int zombies) {}
 
     private final Site site;
@@ -61,7 +58,7 @@ public final class DeadLadder extends Play {
             return null;
         }
         if (flatSqr(team.targetPos(), team.player.position()) > 5 * 5) {
-            return null; // not there any more, and they do not know it yet
+            return null;
         }
         Site site = findSite(team.level, zombies.get(0).mob, team.player);
         if (site == null || site.zombies > zombies.size()) {
@@ -71,7 +68,6 @@ public final class DeadLadder extends Play {
         return new DeadLadder(team, site, new ArrayList<>(zombies.subList(0, Math.min(zombies.size(), site.zombies + 2))));
     }
 
-    /** The closest place on the ground, and what is in the way there. */
     static Site findSite(ServerLevel level, Mob mob, ServerPlayer player) {
         Path path = TeamManager.of(level).findPath(mob, player.blockPosition(), 0);
         if (path == null || path.canReach() || path.getEndNode() == null) {
@@ -103,7 +99,6 @@ public final class DeadLadder extends Play {
             double dx = player.getX() - x;
             double dz = player.getZ() - z;
             if (dx * dx + dz * dz < 1.1 * 1.1 && player.getY() - floor > 1.9) {
-                // standing on top of it: no room for anybody else, so reach up and hit
                 double height = player.getY() - floor;
                 int n = 2 + (int) Math.max(0, Math.ceil((height - REACH) / SHOULDERS));
                 return height <= most + 0.2 && hasRoom(level, base, n) ? new Site(base, null, height, n) : null;
@@ -130,7 +125,6 @@ public final class DeadLadder extends Play {
         return below.isEmpty() ? Double.NaN : pos.getY() - 1 + below.max(Direction.Axis.Y);
     }
 
-    /** The height of the first place to stand in this column, if it is too high to jump. */
     private static double wallTop(ServerLevel level, BlockPos column, double floor, int most) {
         for (int y = (int) Math.floor(floor) + 1; y <= floor + most + 1; y++) {
             BlockPos p = new BlockPos(column.getX(), y, column.getZ());
@@ -180,7 +174,6 @@ public final class DeadLadder extends Play {
         }
         this.waitInLine();
         if (this.stack.size() >= this.site.zombies) {
-            // a moment to see it, and to do something about it
             if (++this.ready > (this.climbed > 0 ? 10 : 20)) {
                 if (this.site.top == null) {
                     this.reachUp();
@@ -194,7 +187,6 @@ public final class DeadLadder extends Play {
     }
 
     private void holdBottom() {
-        // the others push while they wait, so it has to lean against the wall
         Member bottom = this.stack.get(0);
         if (flatSqr(bottom.mob.position(), this.site.base) > 0.2 * 0.2) {
             bottom.stopWalking();
@@ -246,7 +238,6 @@ public final class DeadLadder extends Play {
         }
     }
 
-    /** The one on top hits like it would on the ground. */
     private void reachUp() {
         Member top = this.stack.get(this.stack.size() - 1);
         top.lookAt(this.player());
@@ -256,7 +247,7 @@ public final class DeadLadder extends Play {
             Compat.hit(this.level, top.mob, this.player());
             this.lastReach = this.age;
         } else if (this.age - Math.max(this.lastReach, this.age - this.ready) > 90) {
-            this.end(); // out of reach after all
+            this.end();
         }
     }
 
@@ -295,7 +286,6 @@ public final class DeadLadder extends Play {
             }
         }
         if (this.climbing > 24) {
-            // did not make it, try again
             Member m = this.climber;
             this.climber = null;
             if (m.play == this && this.climbed == 0 && this.age > 240) {
@@ -327,7 +317,6 @@ public final class DeadLadder extends Play {
         }
     }
 
-    /** Everybody above the one who got hit comes down. */
     private void topple(int hit, ServerPlayer by) {
         if (hit < 0 || this.stack.size() < 2) {
             return;

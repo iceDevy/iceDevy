@@ -3,9 +3,7 @@ package com.nicvxz.mobsworktogether.play;
 import com.nicvxz.mobsworktogether.team.Team;
 import java.util.function.Function;
 
-/** Every way of working together. The order is the order in the playbook. */
 public enum PlayType {
-    // ---- how a team moves; no start of their own
     PINCER("pincer", "basics", "compass", true),
     TAG_TEAM("tag_team", "basics", "leather_helmet", false),
     OPEN_LANE("open_lane", "basics", "bow", false),
@@ -13,7 +11,6 @@ public enum PlayType {
     HEARING("hearing", "basics", "sculk_sensor", true),
     SCATTER("scatter", "basics", "rabbit_foot", false),
     FLAG_SQUAD("flag_squad", "undead", "white_banner", true),
-    // ---- plays the team decides to run
     DEAD_LADDER("dead_ladder", "undead", "ladder", 10, 300, true, DeadLadder::plan),
     BABY_TOSS("baby_toss", "undead", "snowball", 9, 300, true, BabyToss::plan),
     BOMB_ESCORT("bomb_escort", "boom", "gunpowder", 9, 400, true, BombEscort::plan),
@@ -29,7 +26,6 @@ public enum PlayType {
     SLIME_MERGE("slime_merge", "odd", "slime_ball", 5, 200, false, SlimeMerge::plan),
     DIVE_BOMB("dive_bomb", "odd", "phantom_membrane", 9, 300, true, DiveBomb::plan),
     CROSSFIRE("crossfire", "odd", "blaze_rod", 8, 240, true, Crossfire::plan),
-    // ---- animals and villagers
     HERD_RUN("herd_run", "friends", "wheat", false),
     ANGRY_PARENTS("angry_parents", "friends", "milk_bucket", false),
     SINGLE_FILE("single_file", "friends", "egg", false),
@@ -38,15 +34,11 @@ public enum PlayType {
     VILLAGE_WATCH("village_watch", "friends", "bell", false);
 
     public final String id;
-    /** the chapter of the playbook it belongs to */
     public final String group;
-    /** item id, only used to build the playbook */
     public final String icon;
     public final int weight;
     public final int cooldown;
-    /** Only one big play runs at a time. */
     public final boolean big;
-    /** There is a trick to stop it, with its own page in the playbook. */
     public final boolean beatable;
     private final Function<Team, Play> plan;
 
@@ -72,7 +64,6 @@ public enum PlayType {
         this.plan = plan;
     }
 
-    /** Null when the team does not have what it takes right now. */
     public Play plan(Team team) {
         return this.plan == null ? null : this.plan.apply(team);
     }

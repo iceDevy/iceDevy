@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.Vec3;
 
-/** Two or three fighters walk in front of a creeper, so arrows hit them instead. Get the creeper anyway. */
 public final class BombEscort extends Play {
     private final Member bomb;
     private final List<Member> guards;

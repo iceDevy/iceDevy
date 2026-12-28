@@ -12,13 +12,11 @@ import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
 //#endif
 
-/** The only class that knows about mod loaders. The same code runs on all of them, so it asks for each by name. */
 public final class Platform {
     private static final String FABRIC = "net.fabricmc.loader.api.FabricLoader";
 
     private Platform() {}
 
-    /** Where settings belong. */
     public static Path configDir() {
         try {
             Object fabric = fabric();
@@ -47,7 +45,6 @@ public final class Platform {
         }
     }
 
-    /** The mod file itself, as a data pack that is always on. Null where the loader already does that. */
     public static Pack dataPack() {
         Object fabric = fabric();
         if (fabric == null) {

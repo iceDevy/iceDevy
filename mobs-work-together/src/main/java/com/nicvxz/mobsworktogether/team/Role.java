@@ -31,23 +31,14 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
 
-/** What a mob is good for in a team. Data packs can put other mobs in a role with the entity tags below. */
 public enum Role {
-    /** walks up and hits */
     FRONT("front"),
-    /** shoots from a distance */
     ARCHER("archers"),
-    /** explodes */
     BOMBER("bombers"),
-    /** climbs walls and carries others */
     SPIDER("spiders"),
-    /** looks after hurt friends */
     HEALER("healers"),
-    /** teleports */
     PORTER("porters"),
-    /** attacks from the air */
     FLYER("flyers"),
-    /** hunts along, but walks its own way */
     EXTRA("extras");
 
     private static final TagKey<EntityType<?>> IGNORED = tag("ignored");
@@ -61,12 +52,10 @@ public enum Role {
         return TagKey.create(Registries.ENTITY_TYPE, MobsWorkTogether.id(path));
     }
 
-    /** Somebody keeps this one: it has a name tag, is on a lead or is being cured. It stays the way the game made it. */
     private static boolean isKept(Mob mob) {
         return mob.hasCustomName() && mob.isPersistenceRequired() || mob.isLeashed() || mob instanceof ZombieVillager v && v.isConverting();
     }
 
-    /** Null for mobs that never join a team. */
     public static Role of(Mob mob) {
         EntityType<?> type = mob.getType();
         if (Compat.isIn(type, IGNORED) || isKept(mob)) {
@@ -116,12 +105,10 @@ public enum Role {
         return stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem || stack.getItem() instanceof TridentItem;
     }
 
-    /** Grown zombies: they can carry each other. */
     public static boolean isShoulders(Mob mob) {
         return mob instanceof Zombie && !mob.isBaby() && !(mob instanceof Drowned && mob.isInWater());
     }
 
-    /** Small enough to be thrown. */
     public static boolean isSmall(Mob mob) {
         return mob instanceof Zombie && mob.isBaby() || mob instanceof Silverfish || mob instanceof Endermite || mob instanceof CaveSpider
                 || mob instanceof AbstractCubeMob cube && cube.isTiny();

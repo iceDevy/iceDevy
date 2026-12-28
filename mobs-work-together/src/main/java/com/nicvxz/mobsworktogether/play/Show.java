@@ -22,9 +22,7 @@ import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 
-/** /mwt show: puts the cast of a play in front of the player and starts it. For trying things out and for videos. */
 public final class Show {
-    /** Entity tag on the mobs of a show. The sun does not burn them and spiders do not calm down, so it works at any time of day. */
     private static final String CAST = "mwt_show";
     private static final List<PlayType> ANYWHERE = List.of(PlayType.FLAG_SQUAD, PlayType.BABY_TOSS, PlayType.BOMB_ESCORT, PlayType.VOLLEY, PlayType.SPIDER_CAVALRY,
             PlayType.SPECIAL_DELIVERY, PlayType.WITCH_DOCTOR, PlayType.SLIME_MERGE, PlayType.DIVE_BOMB, PlayType.CROSSFIRE);
@@ -36,12 +34,11 @@ public final class Show {
         return mob.entityTags().contains(CAST);
     }
 
-    /** What fits the place the player is in, for /mwt show without a name. The best idea comes first. */
     public static List<PlayType> ideas(ServerPlayer player) {
         List<PlayType> ideas = new ArrayList<>(ANYWHERE);
         Collections.shuffle(ideas);
         if (ideas.remove(last)) {
-            ideas.add(last); // not the same one twice in a row
+            ideas.add(last);
         }
         if (player.getVehicle() instanceof AbstractBoat boat && boat.isInWater()) {
             ideas.add(0, PlayType.BOAT_FLIP);
@@ -56,7 +53,6 @@ public final class Show {
         return ideas;
     }
 
-    /** Returns what is missing, or null when the show is on. */
     public static String start(ServerPlayer player, PlayType type) {
         ServerLevel level = Compat.level(player);
         if (!type.isWild() && !TeamManager.huntable(player)) {
@@ -81,7 +77,6 @@ public final class Show {
                 add(cast, player, EntityTypes.ZOMBIE, 4, 13);
                 add(cast, player, EntityTypes.SKELETON, 1, 15);
                 for (Mob m : cast) {
-                    // looking the other way
                     m.snapTo(m.getX(), m.getY(), m.getZ(), player.getYRot() + (m.getRandom().nextFloat() - 0.5F) * 80, 0);
                     m.setYHeadRot(m.getYRot());
                     m.setYBodyRot(m.getYRot());
@@ -221,7 +216,6 @@ public final class Show {
         return null;
     }
 
-    /** The cast needs a moment to look around, so try for a few seconds. */
     private static void tryPlan(TeamManager manager, Team team, PlayType type, List<Mob> cast, int tries) {
         manager.after(5, () -> {
             if (team.player == null || !TeamManager.huntable(team.player) || tries > 60) {
@@ -251,7 +245,6 @@ public final class Show {
         return feet.getY() - ground.getY() >= 2;
     }
 
-    /** A drop right next to the player, not just a hill. */
     private static boolean isOnEdge(ServerPlayer player) {
         ServerLevel level = Compat.level(player);
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -276,7 +269,6 @@ public final class Show {
         return last;
     }
 
-    /** In front of the player, on the ground. */
     private static Mob spawn(ServerPlayer player, EntityType<? extends Mob> type, double distance, double turn) {
         ServerLevel level = Compat.level(player);
         double a = Math.toRadians(player.getYRot() + 90) + turn;
@@ -301,5 +293,4 @@ public final class Show {
         level.addFreshEntity(mob);
         return mob;
     }
-
 }

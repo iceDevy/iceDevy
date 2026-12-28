@@ -14,7 +14,6 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.phys.Vec3;
 
-/** A phantom picks somebody up and lets go right above you. Shoot either of them down. */
 public final class DiveBomb extends Play {
     private static final double HEIGHT = 7.5;
 
@@ -111,7 +110,6 @@ public final class DiveBomb extends Play {
             return;
         }
         Vec3 above = this.ahead(8).add(0, HEIGHT, 0);
-        // straight up first, so trees and walls are not in the way
         double away = Math.sqrt(flatSqr(p.position(), above));
         this.flyTo(p.getY() < above.y - 1.5 && away > 4 ? new Vec3(p.getX() + (above.x - p.getX()) * 0.2, above.y, p.getZ() + (above.z - p.getZ()) * 0.2) : above, 0.6);
         if (away < 1.6 && p.getY() > player.getY() + 5) {

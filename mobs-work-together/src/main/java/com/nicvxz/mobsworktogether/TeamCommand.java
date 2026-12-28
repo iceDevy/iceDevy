@@ -19,7 +19,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** /mwt */
 public final class TeamCommand {
     private TeamCommand() {}
 
@@ -42,7 +41,6 @@ public final class TeamCommand {
         root.then(intensity);
         root.then(Commands.literal("sounds").then(Commands.literal("on").executes(c -> sounds(c, true))).then(Commands.literal("off").executes(c -> sounds(c, false))));
         root.then(Commands.literal("plays").executes(TeamCommand::plays));
-        // every play is a word of its own, so the game itself completes and checks the names
         LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal("play");
         LiteralArgumentBuilder<CommandSourceStack> show = Commands.literal("show").executes(TeamCommand::surprise);
         for (PlayType t : PlayType.values()) {

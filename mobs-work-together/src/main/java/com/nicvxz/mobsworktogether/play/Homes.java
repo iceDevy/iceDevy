@@ -9,7 +9,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** What somebody built to stay. No team ever brings a creeper there, or drops anybody off inside. */
 final class Homes {
     private static final TagKey<Block> MARKS = TagKey.create(Registries.BLOCK, MobsWorkTogether.id("marks_a_home"));
 
@@ -19,7 +18,6 @@ final class Homes {
         return Config.spareHomes && state.is(MARKS);
     }
 
-    /** Close enough for a creeper to do damage. */
     static boolean near(ServerLevel level, BlockPos p) {
         if (!Config.spareHomes) {
             return false;

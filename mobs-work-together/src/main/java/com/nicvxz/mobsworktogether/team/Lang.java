@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 
-/** Texts in the language each player picked in their own game. Done on the server, because players do not have the mod. */
 public final class Lang {
     private static final String ENGLISH = "en_us";
     private static final Map<String, Map<String, String>> LOADED = new ConcurrentHashMap<>();
@@ -34,7 +33,6 @@ public final class Lang {
         return LOADED.computeIfAbsent(language, l -> {
             Map<String, String> t = read(l);
             if (t == null && l.indexOf('_') > 0) {
-                // es_mx reads es_es, pt_pt reads pt_br and so on
                 t = switch (l.substring(0, l.indexOf('_'))) {
                     case "es" -> read("es_es");
                     case "pt" -> read("pt_br");
@@ -60,7 +58,6 @@ public final class Lang {
         }
     }
 
-    /** Null when neither the language nor English has it. */
     public static String find(String language, String key) {
         String s = table(language).get(key);
         return s != null || language.equals(ENGLISH) ? s : table(ENGLISH).get(key);
@@ -78,7 +75,6 @@ public final class Lang {
         return Component.literal(get(of(player), key, args));
     }
 
-    /** One of key.1, key.2, ... in that language. The same roll gives every player the matching line. */
     static String variant(String language, String key, int roll) {
         Map<String, String> t = table(language);
         if (!t.containsKey(key + ".1")) {

@@ -20,9 +20,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.Path;
 
-/** All teams of one dimension. There is one team per hunted player. */
 public final class TeamManager {
-    /** Entity tag on a mob that the mod put on another one, so a stack is never left behind after a crash or an unload. */
     public static final String RIDING = "mwt_riding";
     private static final Map<ServerLevel, TeamManager> ALL = new IdentityHashMap<>();
 
@@ -30,7 +28,6 @@ public final class TeamManager {
     private final Map<UUID, Team> teams = new HashMap<>();
     private final Map<BlockPos, Long> webs = new HashMap<>();
     private final List<Later> later = new ArrayList<>();
-    /** Nanoseconds for finding ways in one tick, for all mobs together. A whole tick has 50 million. */
     private static final long PATH_TIME = 2_000_000;
     private int pathsLeft;
     private long pathTime;
@@ -75,7 +72,6 @@ public final class TeamManager {
         return this.teams.values();
     }
 
-    /** Finding a way is the expensive part of mob AI, so there is only so much of it each tick. Whoever comes too late asks again in the next one. */
     public boolean mayPlanPath() {
         if (this.pathsLeft <= 0 || this.pathTime >= PATH_TIME) {
             return false;
@@ -133,13 +129,11 @@ public final class TeamManager {
         return p.isAlive() && !p.isCreative() && !p.isSpectator() && !p.isRemoved() && p.canBeSeenAsEnemy();
     }
 
-    /** Puts every mob that hunts this player into the player's team. */
     private void scan(ServerPlayer player) {
         Team team = this.teams.get(player.getUUID());
         for (Mob mob : this.level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48, 24, 48), Mob::isAlive)) {
             Member member = Member.of(mob);
             if (member == null && mob.isPassenger() && mob.entityTags().contains(RIDING)) {
-                // left over from a play that a save or a crash cut short
                 mob.removeTag(RIDING);
                 mob.stopRiding();
             }
@@ -158,7 +152,6 @@ public final class TeamManager {
         }
     }
 
-    /** The player's team, made on the spot if there is none yet. */
     public Team teamFor(ServerPlayer player) {
         return this.teams.computeIfAbsent(player.getUUID(), u -> new Team(this, player));
     }
@@ -200,8 +193,6 @@ public final class TeamManager {
         }
     }
 
-    // ---- webs that disappear again
-
     public boolean placeWeb(BlockPos pos, int ticks) {
         if (!this.level.getBlockState(pos).isAir()) {
             return false;
@@ -221,7 +212,6 @@ public final class TeamManager {
         return this.webs.size();
     }
 
-    /** For tests and /mwt status. */
     public int memberCount() {
         int n = 0;
         for (Team t : this.teams.values()) {

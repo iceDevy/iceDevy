@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Young animals walk behind each other instead of all crowding around the parent. */
 @Mixin(FollowParentGoal.class)
 public abstract class FollowParentGoalMixin {
     @Shadow
@@ -38,11 +37,10 @@ public abstract class FollowParentGoalMixin {
         return gap * gap;
     }
 
-    /** The first one follows the parent like always; everybody else follows the one in front. */
     @Inject(method = "canUse", at = @At("HEAD"), cancellable = true)
     private void mwt$lineUp(CallbackInfoReturnable<Boolean> cir) {
         if (this.animal.tickCount < this.mwt$lookAgain && this.mwt$inLine) {
-            cir.setReturnValue(false); // stood in line a moment ago, no need to look around again
+            cir.setReturnValue(false);
             return;
         }
         this.mwt$inLine = false;

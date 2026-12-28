@@ -12,7 +12,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** A zombie picks up a friend, a small one if there is any, and throws it. A shield sends it right back. */
 public final class BabyToss extends Play {
     private final Member thrower;
     private final Member small;
@@ -35,7 +34,6 @@ public final class BabyToss extends Play {
         List<Member> small = team.free(m -> Role.isSmall(m.mob) && Team.obeys(m.mob) && m.mob.onGround() && m.distanceTo(team.player) < 22);
         boolean heavy = small.isEmpty();
         if (heavy) {
-            // nobody small around: a grown zombie flies too, only not as far, and not as often
             if (team.level.getRandom().nextInt(3) > 0) {
                 return null;
             }

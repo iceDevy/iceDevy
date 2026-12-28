@@ -12,7 +12,6 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.spider.CaveSpider;
 import net.minecraft.world.phys.Vec3;
 
-/** Safe on a wall or a pillar? A spider carries a creeper or a zombie up. One hit and it lets go. */
 public final class Airlift extends Play {
     private final Member spider;
     private final Member bomb;
@@ -35,7 +34,7 @@ public final class Airlift extends Play {
         if (team.unseenFor() > 160 || team.blockedFor() < 30 || flatSqr(team.targetPos(), team.player.position()) > 5 * 5) {
             return null;
         }
-        int home = -1; // not looked yet
+        int home = -1;
         for (Member s : team.free(m -> m.role == Role.SPIDER && !(m.mob instanceof CaveSpider) && Team.obeys(m.mob) && m.distanceTo(team.player) < 26)) {
             double up = team.player.getY() - s.mob.getY();
             if (up < 1.8 || up > 24) {
@@ -65,7 +64,6 @@ public final class Airlift extends Play {
         ServerPlayer player = this.player();
         this.since++;
         if (this.dropped) {
-            // on the player's level now: do what creepers do
             if (!(c instanceof Creeper creeper)) {
                 this.end();
             } else if (this.since > 70 || this.bomb.distanceTo(player) > 8) {
@@ -103,7 +101,6 @@ public final class Airlift extends Play {
             this.end();
             return;
         }
-        // spiders climb whatever they walk into
         double away = flat(s, player);
         if (this.since % 5 == 1) {
             s.getNavigation().moveTo(player.getX(), player.getY(), player.getZ(), 1.15);

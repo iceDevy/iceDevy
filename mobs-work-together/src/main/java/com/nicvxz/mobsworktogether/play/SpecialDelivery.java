@@ -17,7 +17,6 @@ import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** An angry enderman fetches a friend and drops it off behind you. Purple sparks show where, a second before. */
 public final class SpecialDelivery extends Play {
     private final Member porter;
     private final Member parcel;
@@ -124,7 +123,6 @@ public final class SpecialDelivery extends Play {
         }
     }
 
-    /** Behind the player, on the same floor, with room for a tall one. */
     private Vec3 pickAddress(Enderman e) {
         ServerPlayer player = this.player();
         boolean home = Homes.near(this.level, player.blockPosition());

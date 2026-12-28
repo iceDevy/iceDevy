@@ -12,15 +12,12 @@ import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.phys.Vec3;
 
-/** Something an animal, a dog or a villager does for others. Its own plans wait until it is done. */
 final class Errand extends Goal {
     final Mob mob;
-    /** walks after this one, when set */
     LivingEntity follow;
     Vec3 to;
     double speed;
     double reach;
-    /** run once when it gets there; without one the errand just runs out */
     Runnable arrive;
     Runnable over;
     final long until;
@@ -44,13 +41,12 @@ final class Errand extends Goal {
         }
     }
 
-    /** False when done. */
     boolean run(long now) {
         if (now >= this.until || !this.mob.isAlive() || this.mob.isRemoved() || this.follow != null && !this.follow.isAlive() || this.walker.failedPaths > 4) {
             return false;
         }
         if (this.brain && this.mob.hurtTime > 0 || this.mob instanceof AbstractGolem && this.mob.getTarget() != null) {
-            return false; // more important things to do
+            return false;
         }
         Vec3 goal = this.follow != null ? this.follow.position() : this.to;
         if (this.walker.walk(goal, this.speed, this.reach) && this.arrive != null) {

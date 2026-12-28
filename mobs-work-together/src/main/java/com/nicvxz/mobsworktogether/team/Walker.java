@@ -6,7 +6,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.phys.Vec3;
 
-/** Sends one mob somewhere without asking for a new path every tick. */
 public final class Walker {
     private final Mob mob;
     private final TeamManager manager;
@@ -19,7 +18,6 @@ public final class Walker {
         this.manager = manager;
     }
 
-    /** Sets off for a place, or keeps walking if already on the way. Returns true once there. */
     public boolean walk(Vec3 to, double speed, double reach) {
         double dx = to.x - this.mob.getX();
         double dz = to.z - this.mob.getZ();
@@ -45,13 +43,11 @@ public final class Walker {
         } else if (!stopped) {
             this.mob.getNavigation().setSpeedModifier(speed);
         } else if (dx * dx + dz * dz < 2 * 2 && Math.abs(to.y - this.mob.getY()) < 1 && this.isSafe(to)) {
-            // paths end in the middle of a block; the last step goes without one
             this.mob.getMoveControl().setWantedPosition(to.x, to.y, to.z, speed);
         }
         return false;
     }
 
-    /** Firm ground: no cliff, no lava, no cactus next to it. */
     private boolean isSafe(Vec3 to) {
         return Compat.isWalkable(this.mob, BlockPos.containing(to.x, to.y + 0.1, to.z));
     }

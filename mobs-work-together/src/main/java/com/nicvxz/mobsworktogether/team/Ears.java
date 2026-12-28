@@ -39,13 +39,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/**
- * Mobs hear what players do. Whoever hears something stops and looks that way. When it goes on, or was loud, a few of
- * them walk there to see what it was. All they know is where the noise came from, so a snowball can send them somewhere else.
- */
 public final class Ears {
-    /** @param loud how far it can be heard with nothing in between, in blocks
-     *  @param alarm how suspicious it is; at 1 they come to look */
     private record Kind(double loud, double alarm, boolean silentWhenSneaking) {}
 
     private static final Map<Object, Kind> KINDS = new IdentityHashMap<>();
@@ -76,13 +70,11 @@ public final class Ears {
         KINDS.put(GameEvent.PROJECTILE_LAND, LANDING);
         KINDS.put(GameEvent.NOTE_BLOCK_PLAY, new Kind(24, 1, false));
         KINDS.put(GameEvent.INSTRUMENT_PLAY, BANG);
-        KINDS.put(GameEvent.BLOCK_CHANGE, BELL); // only when it is one
+        KINDS.put(GameEvent.BLOCK_CHANGE, BELL);
     }
 
     private enum Stage {
-        /** heard something lately, but does not care any more */
         CALM,
-        /** the sound is still on its way */
         WAITS, LOOKS, GOES, SEARCHES
     }
 
@@ -97,9 +89,6 @@ public final class Ears {
         this.level = manager.level;
     }
 
-    // ---- noises
-
-    /** The game's own noises, the same ones a sculk sensor picks up. */
     public void gameEvent(Object event, Vec3 at, Entity source, BlockState block) {
         if (event == GameEvent.EXPLODE) {
             long now = this.level.getGameTime();
@@ -133,7 +122,6 @@ public final class Ears {
         this.noise(kind == STEP || kind == RUN ? at.add(0, 0.9, 0) : this.outside(at, source), kind, by, source instanceof Projectile);
     }
 
-    /** The game puts the noise of a block in the middle of it. It is heard on the side where somebody is busy with it. */
     private Vec3 outside(Vec3 at, Entity near) {
         BlockPos p = BlockPos.containing(at);
         if (!this.level.getBlockState(p).canOcclude()) {
@@ -182,8 +170,6 @@ public final class Ears {
         return by != null && by.isSteppingCarefully() ? r * 0.5 : r;
     }
 
-    /** @param by the player who made it, or null for a bang that nobody has to answer for
-     *  @param lure it does not come from where the player is */
     private void noise(Vec3 at, Kind kind, ServerPlayer by, boolean lure) {
         double range = this.range(kind, lure ? null : by);
         if (by != null) {
@@ -212,13 +198,12 @@ public final class Ears {
         }
     }
 
-    /** Walls swallow sound: every solid block in between counts like two more blocks of distance, wool like eight. */
     boolean canHear(Mob mob, Vec3 at, double range) {
         Vec3 way = mob.getEyePosition().subtract(at);
         double left = range - way.length();
         int steps = (int) Math.ceil(way.length());
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        long last = BlockPos.containing(at).asLong(); // whatever makes the noise does not muffle it
+        long last = BlockPos.containing(at).asLong();
         for (int i = 1; i < steps && left >= 0; i++) {
             double f = i / (double) steps;
             p.set(at.x + way.x * f, at.y + way.y * f, at.z + way.z * f);
@@ -232,15 +217,12 @@ public final class Ears {
         return left >= 0;
     }
 
-    /** Has nothing better to do than to wonder about noises. */
     private boolean listens(Mob mob) {
         Role role = Role.of(mob);
         return role != null && role != Role.PORTER && role != Role.FLYER && role != Role.EXTRA && mob.isAlive() && !mob.isNoAi() && mob.getTarget() == null
                 && Member.of(mob) == null && !mob.isPassenger() && !mob.isVehicle() && !mob.isInWater() && Team.obeys(mob)
                 && !(mob instanceof Raider r && r.hasActiveRaid());
     }
-
-    // ---- what they do about it
 
     void tick() {
         if (this.ears.isEmpty()) {
@@ -270,7 +252,6 @@ public final class Ears {
         this.next.clear();
     }
 
-    /** How many are looking, walking or searching right now. For tests and /mwt status. */
     public int alert() {
         int n = 0;
         for (Ear e : this.ears.values()) {
@@ -279,7 +260,6 @@ public final class Ears {
         return n;
     }
 
-    /** A few go, the others only look up. */
     private int goers(Vec3 place) {
         int n = 0;
         for (Ear e : this.ears.values()) {
@@ -290,7 +270,6 @@ public final class Ears {
         return n;
     }
 
-    /** For /mwt show: these have not noticed the player yet, until there is a noise. */
     public void demo(ServerPlayer player, List<Mob> cast) {
         for (Mob m : cast) {
             Ear e = new Ear(m);
@@ -306,7 +285,6 @@ public final class Ears {
         });
     }
 
-    /** One mob that heard something. As a goal it only keeps the mob's own plans quiet for a while. */
     private final class Ear extends Goal {
         final Mob mob;
         private final Walker walker;
@@ -314,18 +292,15 @@ public final class Ears {
         Vec3 place;
         private ServerPlayer by;
         private boolean lure;
-        /** how suspicious it is by now */
         private double alarm;
         private double loudest;
         long heardAt;
         private long until;
         private long nextLook;
         private Vec3 lookAt;
-        /** cannot get to noises from around here, so they do not matter for a while */
         private Vec3 outOfReach;
         private long outOfReachUntil;
         private boolean active;
-        /** only for the demo */
         long unaware;
 
         Ear(Mob mob) {
@@ -339,14 +314,12 @@ public final class Ears {
             return this.active;
         }
 
-        /** True when it pricks up its ears just now. */
         boolean hear(Vec3 at, Kind kind, ServerPlayer by, boolean lure) {
             long now = Ears.this.level.getGameTime();
             if (now < this.outOfReachUntil && at.distanceToSqr(this.outOfReach) < 9 * 9) {
                 return false;
             }
             this.alarm = Math.min(2.4, Math.max(0, this.alarm - Math.max(0, now - this.heardAt) / 140.0) + kind.alarm);
-            // something faint does not make it forget something loud
             if (this.stage == Stage.CALM || kind.alarm >= this.loudest * 0.5 || now - this.heardAt > 60) {
                 this.place = at;
                 this.by = by;
@@ -381,7 +354,6 @@ public final class Ears {
             return Math.max(3, Math.min(30, (int) (Math.sqrt(this.mob.distanceToSqr(at)) * 0.9)));
         }
 
-        /** The little wave that also runs to a sculk sensor. */
         void showWave(Vec3 from) {
             if (Config.waves) {
                 Ears.this.level.sendParticles(new VibrationParticleOption(new EntityPositionSource(this.mob, this.mob.getEyeHeight()), this.travel(from)),
@@ -389,7 +361,6 @@ public final class Ears {
             }
         }
 
-        /** False when this one can be forgotten. */
         boolean tick(long now) {
             if (!this.mob.isAlive() || this.mob.isRemoved() || this.mob.level() != Ears.this.level || this.mob.isNoAi()) {
                 return false;
@@ -404,7 +375,7 @@ public final class Ears {
                 }
             }
             if (this.mob.getTarget() != null || Member.of(this.mob) != null || this.mob.isPassenger()) {
-                return false; // it found somebody; from here on it is the team's business
+                return false;
             }
             switch (this.stage) {
                 case CALM -> {
@@ -463,7 +434,7 @@ public final class Ears {
                 return;
             }
             if (!m.mayPlanPath()) {
-                return; // next tick then
+                return;
             }
             Compat.knowsTheWay(this.mob, true);
             Path path = m.findPath(this.mob, BlockPos.containing(this.place), 2);
@@ -489,7 +460,6 @@ public final class Ears {
             }
         }
 
-        /** The way ends where the noise was, and not on the other side of a wall. Houses are not besieged because somebody moves inside. */
         private boolean isOpen(Path path) {
             Node end = path.getEndNode();
             if (end == null) {
@@ -500,7 +470,6 @@ public final class Ears {
             return hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(this.place) < 1.1 * 1.1;
         }
 
-        /** Nobody leaves the shade for a noise. */
         private boolean wouldBurn() {
             return Ears.this.level.isBrightOutside() && Compat.burnsInDaylight(this.mob) && Ears.this.level.canSeeSky(BlockPos.containing(this.place));
         }

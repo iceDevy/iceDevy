@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Villagers and some animals think with a brain instead of goals. While they help somebody, it takes a break. */
 @Mixin(Brain.class)
 public abstract class BrainMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)

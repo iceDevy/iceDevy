@@ -14,7 +14,6 @@ import net.minecraft.world.entity.monster.cubemob.MagmaCube;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.phys.Vec3;
 
-/** Three small slimes become one bigger one again. One hit and they fall apart. */
 public final class SlimeMerge extends Play {
     private final List<Member> parts;
     private final Vec3 middle;

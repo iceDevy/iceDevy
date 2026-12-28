@@ -10,13 +10,10 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 
-/** config/mobs_work_together.properties. Commands change it while the game runs. */
 public final class Config {
     public enum Intensity {
-        /** fewer plays, long breaks between them */
         CHILL(0.55, 1.8),
         NORMAL(1.0, 1.0),
-        /** more mobs answer a call, short breaks */
         BRUTAL(1.6, 0.55);
 
         public final double crowd;
@@ -88,7 +85,7 @@ public final class Config {
             }
         }
         if (readable) {
-            save(); // adds settings that are new, and brings back the comments
+            save();
         }
     }
 

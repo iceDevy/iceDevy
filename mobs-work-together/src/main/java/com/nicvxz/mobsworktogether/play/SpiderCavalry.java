@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.spider.CaveSpider;
 
-/** A skeleton calls a spider and rides it. Take the spider down and the rider walks again. */
 public final class SpiderCavalry extends Play {
     private final Member rider;
     private final Member spider;

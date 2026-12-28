@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
-/** Hiding in a hole behind two blocks of dirt: a creeper opens it while the others wait. A real house is left alone. */
 public final class Breach extends Play {
     private static final TagKey<Block> OPENABLE = TagKey.create(Registries.BLOCK, MobsWorkTogether.id("breach_can_open"));
 
@@ -65,7 +64,6 @@ public final class Breach extends Play {
         return null;
     }
 
-    /** Places right outside a small closed shelter where only one or two soft blocks are in between. */
     static List<BlockPos> weakSpots(ServerLevel level, BlockPos player) {
         Set<BlockPos> inside = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -85,7 +83,7 @@ public final class Breach extends Play {
                 }
                 if (s.getCollisionShape(level, n).isEmpty()) {
                     if (inside.size() >= 40) {
-                        return new ArrayList<>(); // too big, or simply outside
+                        return new ArrayList<>();
                     }
                     inside.add(n);
                     open.add(n);
@@ -133,7 +131,6 @@ public final class Breach extends Play {
         Creeper creeper = (Creeper) this.bomb.mob;
         ServerPlayer player = this.player();
         if (player.position().distanceToSqr(this.spot) > 9 * 9 || !this.lit && this.team.isVisible()) {
-            // came out by themselves
             creeper.setSwellDir(-1);
             this.end();
             return;
@@ -141,7 +138,6 @@ public final class Breach extends Play {
         if (this.age == 1) {
             Member boss = this.team.byDistance(m -> m != this.bomb).stream().findFirst().orElse(this.bomb);
             Voice.call(boss.mob);
-            // three knocks on the wall, loud enough to hear them inside
             for (int i = 0; i < 3; i++) {
                 this.team.manager.after(1 + i * 9, () -> {
                     if (!this.isOver()) {
@@ -152,7 +148,6 @@ public final class Breach extends Play {
             this.nowVisible();
         }
         if (this.age % 10 == 0) {
-            // everybody else waits at a safe distance
             for (Member m : this.team.free(m -> m != this.bomb && Team.obeys(m.mob) && m.mob.position().distanceToSqr(this.spot) < 7 * 7)) {
                 Vec3 away = flatDirection(this.spot, m.mob.position());
                 m.order(this.spot.add(away.scale(8)), 1.2, 1.4, 24);

@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
-/** One thing a few mobs do together. It always ends by itself, and it always gives its mobs back. */
 public abstract class Play {
     public final PlayType type;
     public final Team team;
@@ -35,8 +34,6 @@ public abstract class Play {
         this.team = team;
         this.level = team.level;
     }
-
-    // ---- for the team
 
     public final boolean run() {
         if (this.over) {
@@ -100,24 +97,17 @@ public abstract class Play {
         return this.cast.size();
     }
 
-    // ---- what each play fills in
-
     protected abstract void tick();
 
-    /** Someone in the cast died or is gone. The killer is null unless a player did it. */
     protected void lost(Member m, ServerPlayer killer) {}
 
-    /** A cast member took damage and is still alive. */
     public void hurt(Member m, DamageSource source, float amount) {}
 
-    /** The hunted player blocked something with a shield. */
     public void blocked(DamageSource source) {}
 
     public void playerHurt(DamageSource source, float amount) {}
 
     protected void cleanUp() {}
-
-    // ---- helpers
 
     protected void enlist(Member m) {
         m.play = this;
@@ -146,7 +136,6 @@ public abstract class Play {
         return this.level.getRandom();
     }
 
-    /** The player can tell what is going on now: it goes into the playbook. */
     protected void nowVisible() {
         if (!this.seen) {
             this.seen = true;
@@ -154,7 +143,6 @@ public abstract class Play {
         }
     }
 
-    /** The player broke it up. */
     protected void beatenBy(ServerPlayer player) {
         if (!this.beaten) {
             this.beaten = true;
@@ -165,7 +153,6 @@ public abstract class Play {
         }
     }
 
-    /** The player behind a hit, also when it was an arrow or a pet. */
     protected static ServerPlayer playerBehind(DamageSource source) {
         Entity e = source.getEntity();
         return e instanceof ServerPlayer p ? p : null;
@@ -192,14 +179,12 @@ public abstract class Play {
         e.setOnGround(false);
     }
 
-    /** The push that lands a falling mob at a place after some ticks: gravity 0.08, drag 0.98 up and down, 0.91 sideways. */
     public static Vec3 toss(Vec3 from, Vec3 to, int ticks) {
         double side = 0.09 / (1 - Math.pow(0.91, ticks));
         double up = (to.y - from.y + 3.92 * ticks) * 0.02 / (1 - Math.pow(0.98, ticks)) - 3.92;
         return new Vec3((to.x - from.x) * side, up, (to.z - from.z) * side);
     }
 
-    /** Where the player will be, if they keep going like this. */
     protected Vec3 ahead(double ticks) {
         ServerPlayer p = this.player();
         Vec3 v = Compat.movement(p);
